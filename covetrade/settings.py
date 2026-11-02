@@ -44,8 +44,8 @@ EMAIL_USE_SSL = True  # ✅ CORRECT for port 465
 EMAIL_USE_TLS = False  # ✅ Must be False when using SSL
 EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='your-email@gmail.com')  # Your Email
 EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='your-app-password')  # Email App Password
-DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='CoveTrade <support@covetrades.com>')
-ADMIN_NOTIFICATION_EMAIL = config('ADMIN_NOTIFICATION_EMAIL', default='support@covetrades.com')
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='VersoTrades <support@versotrades.com>')
+ADMIN_NOTIFICATION_EMAIL = config('ADMIN_NOTIFICATION_EMAIL', default='support@versotrades.com')
 RESEND_API_KEY = config('RESEND_API_KEY', default='')
 
 
@@ -274,11 +274,11 @@ CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:8001",
     "http://127.0.0.1:3001",
     "http://103.217.253.70",
-    "https://covetrade.vercel.app",
-    "https://covetrades.com",
-    "https://www.covetrades.com",
-    "https://api.covetrades.com",
-    "https://covetrade-backend.vercel.app",
+    "https://versotrades.vercel.app",
+    "https://versotrades.com",
+    "https://www.versotrades.com",
+    "https://api.versotrades.com",
+    "https://versotrades-backend.vercel.app",
 ]
 
 
@@ -351,11 +351,11 @@ CSRF_TRUSTED_ORIGINS = [
     'http://127.0.0.1:8000',
     'http://127.0.0.1:8001',
     'http://103.217.253.70',
-    'https://covetrade.vercel.app',
-    'https://covetrades.com',
-    "https://www.covetrades.com",
-    "https://api.covetrades.com",
-    'https://covetrade-backend.vercel.app',
+    'https://versotrades.vercel.app',
+    'https://versotrades.com',
+    "https://www.versotrades.com",
+    "https://api.versotrades.com",
+    'https://versotrades-backend.vercel.app',
 ]
 
 X_FRAME_OPTIONS = 'DENY'

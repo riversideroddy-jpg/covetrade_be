@@ -5,9 +5,9 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.shortcuts import render, redirect
 
-admin.site.site_header = "CoveTrade Administration"
-admin.site.site_title = "CoveTrade Admin Portal"
-admin.site.index_title = "Welcome to CoveTrade Admin Portal"
+admin.site.site_header = "VersoTrades Administration"
+admin.site.site_title = "VersoTrades Admin Portal"
+admin.site.index_title = "Welcome to VersoTrades Admin Portal"
 
 
 from app.auth_views import (

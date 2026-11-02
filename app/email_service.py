@@ -207,7 +207,7 @@ def _base_styles():
 def _header_html():
     return """
     <div class="header">
-        <div class="header-logo">COVE<span>TRADE</span></div>
+        <div class="header-logo">VERSO<span>TRADES</span></div>
         <div class="header-divider"></div>
     </div>
     """

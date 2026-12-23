@@ -5,7 +5,7 @@ from django.db.models import Q, Sum, Count
 from django.utils import timezone
 from django.http import JsonResponse
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.db import transaction
+from django.db import transaction, IntegrityError, DataError
 from decimal import Decimal
 
 from app.models import (
@@ -1043,6 +1043,20 @@ def _build_trader_data(form):
     }
 
 
+def _trader_save_error(form, exc):
+    """Turn a database rejection on trader save into a form error instead of a 500.
+    The form validation should catch these first; this is the safety net."""
+    import logging
+    logging.getLogger(__name__).warning('Trader save rejected by the database: %s', exc)
+    msg = str(exc)
+    if 'username' in msg:
+        form.add_error('username', 'This username is already used by another trader. Choose a different username.')
+    elif isinstance(exc, DataError):
+        form.add_error(None, 'One of the numbers is too large or has too many digits. Please check the values and try again.')
+    else:
+        form.add_error(None, 'The trader could not be saved because some values are invalid (for example a negative number). Please check the form and try again.')
+
+
 @admin_required
 def add_trader(request):
     if request.method == 'POST':
@@ -1054,9 +1068,14 @@ def add_trader(request):
                 data['avatar'] = form.cleaned_data['avatar']
             if form.cleaned_data.get('country_flag'):
                 data['country_flag'] = form.cleaned_data['country_flag']
-            trader = Trader.objects.create(**data)
-            messages.success(request, f'Trader "{trader.name}" added successfully!')
-            return redirect('dashboard:traders_list')
+            try:
+                with transaction.atomic():
+                    trader = Trader.objects.create(**data)
+            except (IntegrityError, DataError) as e:
+                _trader_save_error(form, e)
+            else:
+                messages.success(request, f'Trader "{trader.name}" added successfully!')
+                return redirect('dashboard:traders_list')
     else:
         form = AddTraderForm()
     return render(request, 'dashboard/add_trader.html', {'form': form})
@@ -1120,7 +1139,7 @@ def edit_trader(request, trader_id):
     trader = get_object_or_404(Trader, id=trader_id)
 
     if request.method == 'POST':
-        form = EditTraderForm(request.POST, request.FILES)
+        form = EditTraderForm(request.POST, request.FILES, trader_id=trader.id)
         if form.is_valid():
             data = _build_trader_data(form)
             for key, val in data.items():
@@ -1130,9 +1149,14 @@ def edit_trader(request, trader_id):
                 trader.avatar = form.cleaned_data['avatar']
             if form.cleaned_data.get('country_flag'):
                 trader.country_flag = form.cleaned_data['country_flag']
-            trader.save()
-            messages.success(request, f'Trader "{trader.name}" updated successfully!')
-            return redirect('dashboard:trader_detail', trader_id=trader.id)
+            try:
+                with transaction.atomic():
+                    trader.save()
+            except (IntegrityError, DataError) as e:
+                _trader_save_error(form, e)
+            else:
+                messages.success(request, f'Trader "{trader.name}" updated successfully!')
+                return redirect('dashboard:trader_detail', trader_id=trader.id)
     else:
         form = EditTraderForm(initial={
             # Basic Info

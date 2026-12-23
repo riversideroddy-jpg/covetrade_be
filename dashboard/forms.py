@@ -204,6 +204,25 @@ class AddCopyTradeForm(forms.Form):
 # ===== Trader Forms =====
 
 class AddTraderForm(forms.Form):
+    def __init__(self, *args, trader_id=None, **kwargs):
+        # trader_id: the trader being edited, so it doesn't clash with itself.
+        self.trader_id = trader_id
+        super().__init__(*args, **kwargs)
+
+    def clean_username(self):
+        username = (self.cleaned_data.get('username') or '').strip()
+        if not username:
+            raise forms.ValidationError('Username is required.')
+        clash = Trader.objects.filter(username__iexact=username)
+        if self.trader_id:
+            clash = clash.exclude(id=self.trader_id)
+        existing = clash.first()
+        if existing:
+            raise forms.ValidationError(
+                f'The username "{existing.username}" is already used by trader "{existing.name}". Choose a different username.'
+            )
+        return username
+
     # --- Basic Info ---
     name = forms.CharField(
         label="Trader Name", max_length=150,
@@ -308,10 +327,12 @@ class AddTraderForm(forms.Form):
 
     # --- Copiers & Trades (Direct Input) ---
     copiers = forms.IntegerField(
+        min_value=0, max_value=2147483647,
         label="Current Copiers",
         widget=forms.NumberInput(attrs={'class': _input, 'placeholder': '40', 'min': '0'})
     )
     trades = forms.IntegerField(
+        min_value=0, max_value=2147483647,
         label="Total Trades",
         widget=forms.NumberInput(attrs={'class': _input, 'placeholder': '251', 'min': '0'})
     )
@@ -326,24 +347,29 @@ class AddTraderForm(forms.Form):
         widget=forms.NumberInput(attrs={'class': _input, 'placeholder': '8.00', 'step': '0.01'})
     )
     total_wins = forms.IntegerField(
+        min_value=0, max_value=2147483647,
         label="Total Wins",
         widget=forms.NumberInput(attrs={'class': _input, 'placeholder': '1166', 'min': '0'})
     )
     total_losses = forms.IntegerField(
+        min_value=0, max_value=2147483647,
         label="Total Losses",
         widget=forms.NumberInput(attrs={'class': _input, 'placeholder': '160', 'min': '0'})
     )
 
     # --- Additional Stats (Direct Input) ---
     subscribers = forms.IntegerField(
+        min_value=0, max_value=2147483647,
         label="Subscribers", required=False, initial=0,
         widget=forms.NumberInput(attrs={'class': _input, 'placeholder': '49', 'min': '0'})
     )
     followers = forms.IntegerField(
+        min_value=0, max_value=2147483647,
         label="Followers", required=False, initial=0,
         widget=forms.NumberInput(attrs={'class': _input, 'placeholder': '120', 'min': '0'})
     )
     current_positions = forms.IntegerField(
+        min_value=0, max_value=2147483647,
         label="Current Open Positions", required=False, initial=0,
         widget=forms.NumberInput(attrs={'class': _input, 'placeholder': '3', 'min': '0'})
     )
@@ -374,6 +400,7 @@ class AddTraderForm(forms.Form):
         widget=forms.NumberInput(attrs={'class': _input, 'placeholder': '50000.00', 'step': '0.01'})
     )
     total_trades_12m = forms.IntegerField(
+        min_value=0, max_value=2147483647,
         label="Total Trades (12 months)", required=False, initial=0,
         widget=forms.NumberInput(attrs={'class': _input, 'placeholder': '150', 'min': '0'})
     )
@@ -388,6 +415,7 @@ class AddTraderForm(forms.Form):
         widget=forms.NumberInput(attrs={'class': _input, 'placeholder': '250000.00', 'step': '0.01'})
     )
     cumulative_copiers = forms.IntegerField(
+        min_value=0, max_value=2147483647,
         label="Cumulative Copiers (All Time)", required=False, initial=0,
         widget=forms.NumberInput(attrs={'class': _input, 'placeholder': '500', 'min': '0'})
     )
